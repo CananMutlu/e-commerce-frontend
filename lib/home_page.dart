@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'login_page.dart';
+import 'profile_page.dart';
+import 'category_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -20,7 +22,7 @@ class HomePage extends StatelessWidget {
       "category": "Elektronik",
       "price": 299,
       "rating": 4.8,
-      "image": "assets/images/tisort.jpg"
+      "image": "assets/images/KablosuzKulaklık.jpeg"
     },
     {
       "name": "Erkek T-Shirt",
@@ -29,11 +31,26 @@ class HomePage extends StatelessWidget {
       "rating": 4.5,
       "image": "assets/images/tisort.jpg"
     },
+    {
+      "name": "Elbise",
+      "category": "Giyim",
+      "price": 129,
+      "rating": 4.2,
+      "image": "assets/images/KırmızıElbise.jpg"
+    },
+    {
+      "name": "Portafilter",
+      "category": "Ev & Yaşam",
+      "price": 850,
+      "rating": 4.7,
+      "image": "assets/images/Portafilter.jpeg"
+    },
   ];
 
   Future<void> _logout(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isLoggedIn', false);
+    if (!context.mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const LoginPage()),
@@ -56,9 +73,18 @@ class HomePage extends StatelessWidget {
         children: [
           _buildSearchBar(),
           _buildBanner(),
-          _buildCategoryList(),
+          _buildCategoryList(context),
           _buildFeaturedProducts(),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ProfilePage()),
+          );
+        },
+        child: const Icon(Icons.person),
       ),
     );
   }
@@ -105,7 +131,7 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildCategoryList() {
+  Widget _buildCategoryList(BuildContext context) {
     return Column(
       children: [
         const Padding(
@@ -126,16 +152,26 @@ class HomePage extends StatelessWidget {
             itemCount: categories.length,
             itemBuilder: (context, index) {
               final cat = categories[index];
-              return Column(
-                children: [
-                  CircleAvatar(
-                    radius: 25,
-                    backgroundColor: Colors.grey[200],
-                    child: Icon(cat["icon"], color: Colors.black),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(cat["label"]),
-                ],
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CategoryPage(category: cat["label"]),
+                    ),
+                  );
+                },
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 25,
+                      backgroundColor: Colors.grey[200],
+                      child: Icon(cat["icon"], color: Colors.black),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(cat["label"]),
+                  ],
+                ),
               );
             },
             separatorBuilder: (_, __) => const SizedBox(width: 16),
